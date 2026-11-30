@@ -242,7 +242,7 @@ window.ADORNO_CARA = (function () {
   var CARA_SVG = '<svg viewBox="0 0 66 66" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">' +
     '<path d="M6 20V12a6 6 0 0 1 6-6h8M46 6h8a6 6 0 0 1 6 6v8M60 46v8a6 6 0 0 1-6 6h-8M20 60h-8a6 6 0 0 1-6-6v-8M24 25v4M42 25v4M33 25v13h-3M25 45c4.5 3.6 11.5 3.6 16 0"/></svg>';
   var CSS_HOLA = [
-    "@font-face{font-family:'URW Gothic';src:url('/hub/fonts/URWGothic-Book.ttf') format('truetype');font-weight:300 700}",
+    "@font-face{font-family:'URW Gothic';src:url('/hub/fonts/URWGothic-Book.ttf') format('truetype');font-weight:400}",   // (29-nov-2026) un solo peso: así el navegador arma la negrita (con «300 700» no la armaba)
     '.amfa-candado{position:fixed;inset:0;z-index:99999;background:#E7DFD1;color:#1C1612;overflow:hidden;font-family:Jost,system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:opacity .35s}',
     '.amfa-candado.ah-sale{opacity:0}',
     '.amfa-candado .ah-col{position:relative;height:100%;max-width:440px;margin:0 auto;text-align:center;padding-top:calc(env(safe-area-inset-top,0px) + 34px)}',

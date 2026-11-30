@@ -4,7 +4,7 @@
 //  la última versión cuando hay red, pero funciona offline).
 // ═══════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'hub-v169-avisos-buenos';
+const CACHE_VERSION = 'hub-v170-negritas';
 const ASSETS = [
   './',
   './index.html',

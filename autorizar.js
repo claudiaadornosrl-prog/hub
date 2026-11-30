@@ -75,7 +75,7 @@
     if (document.getElementById('aut-css')) return;
     var s = document.createElement('style'); s.id = 'aut-css';
     s.textContent =
-      '@font-face{font-family:"URW Gothic";src:url("/hub/fonts/URWGothic-Book.ttf") format("truetype");font-weight:300 700;font-display:swap}' +
+      '@font-face{font-family:"URW Gothic";src:url("/hub/fonts/URWGothic-Book.ttf") format("truetype");font-weight:400;font-display:swap}' +
       '.aut-fondo{position:fixed;inset:0;z-index:99970;background:rgba(28,22,18,.45);display:flex;align-items:center;justify-content:center;padding:16px;' +
         'font:400 14px/1.4 "URW Gothic",Jost,system-ui,-apple-system,"Segoe UI",sans-serif;color:#1C1612;animation:aut-entra .2s ease-out}' +
       '@keyframes aut-entra{from{opacity:0}}' +

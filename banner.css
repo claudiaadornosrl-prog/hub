@@ -20,7 +20,9 @@
    ═══════════════════════════════════════════════════════════════════════════════════════════════════════ */
 /* (11-nov, JP) la letra de la marca: URW Gothic Book (clon libre de la ITC Avant Garde), la misma de los módulos y del Hub.
    Hay una sola versión (Book): la negrita la arma el navegador. */
-@font-face { font-family: 'URW Gothic'; src: url('/hub/fonts/URWGothic-Book.ttf') format('truetype'); font-weight: 300 700; font-display: swap; }
+/* (29-nov-2026, JP) UN solo peso (400): con «300 700» el navegador creía que el archivo ya traía la negrita y no la armaba (todo
+   del mismo grosor). Si un módulo declara 'URW Gothic' con rango, gana la suya para la negrita: también tiene que ir con 400. */
+@font-face { font-family: 'URW Gothic'; src: url('/hub/fonts/URWGothic-Book.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 .ab-banner { --ab-letra: 'URW Gothic', 'Jost', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
 .ab-banner { --ab-c: #685B51; }
 .ab-banner[data-modulo="crm"]        { --ab-c: #6E7D5A; }
