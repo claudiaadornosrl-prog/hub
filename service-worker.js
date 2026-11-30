@@ -4,7 +4,7 @@
 //  la última versión cuando hay red, pero funciona offline).
 // ═══════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'hub-v171-csp';
+const CACHE_VERSION = 'hub-v172-csp-precarga';
 const ASSETS = [
   './',
   './index.html',
