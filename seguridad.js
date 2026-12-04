@@ -378,11 +378,11 @@ window.ADORNO_CARA = (function () {
   (document.head || document.documentElement).appendChild(s);
 })();
 
-// (infra, 11-nov-2026, JP) en la computadora, el nombre del módulo en el banner abre la lista para pasar a otro módulo
+// (infra, 11-nov-2026, JP) el nombre del módulo en el banner abre la lista para pasar a otro módulo (desde el 4-dic también en tablet y celular, v10)
 (function () {
   if (window.ADORNO_SELECTOR || document.querySelector('script[src*="/hub/selector.js"]')) return;
   var s = document.createElement('script');
-  s.src = '/hub/selector.js?v=8'; s.async = true;
+  s.src = '/hub/selector.js?v=10'; s.async = true;
   (document.head || document.documentElement).appendChild(s);
 })();
 

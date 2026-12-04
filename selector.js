@@ -3,7 +3,8 @@
 //  al Hub; solo en la computadora", eligió la opción A del preview)
 //  · Agrega al principio del banner del módulo una pastilla con su moneda (color + ícono, como en el Hub) y una flechita.
 //    Al tocarla se abre la lista de los módulos que esa persona puede usar, con buscador y flechas del teclado.
-//  · Solo en computadora (pantalla ancha y mouse). Sin sesión no aparece.
+//  · Sin sesión no aparece. (4-dic-2026, JP: «Tablets y celulares») ahora también con el dedo: antes era solo en computadora.
+//    Con el dedo no se abre el teclado solo y el renglón es más alto; si el banner no muestra el nombre, no se agrega uno.
 //  · La lista de quién ve qué sale de lo mismo que el Hub (hub_modulos, guardado en 'hub_modulos_perfil').
 //  · MANTENER la lista MODULOS igual a HUB_MODULOS del Hub (nombres, íconos, colores, direcciones).
 //  Lo cargan solos los módulos que usan /hub/seguridad.js o /hub/version.js.
@@ -116,7 +117,7 @@
       '.asel-moneda{width:28px;height:28px;flex:0 0 28px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#F7F3EC;font-size:15px;' +
         'box-shadow:0 2px 0 color-mix(in srgb,var(--c) 60%,#000)}' +
       '.asel-moneda svg{width:16px;height:16px}' +
-      '.asel-menu{position:fixed;z-index:99980;width:310px;max-height:min(70vh,560px);overflow:auto;padding:10px;border-radius:22px;background:#fff;color:#1C1612;' +
+      '.asel-menu{position:fixed;z-index:99980;width:310px;max-width:calc(100vw - 16px);box-sizing:border-box;max-height:min(70vh,560px);overflow:auto;padding:10px;border-radius:22px;background:#fff;color:#1C1612;' +
         'box-shadow:0 24px 50px -16px rgba(28,22,18,.45),0 0 0 1px rgba(28,22,18,.06);font:400 14px/1.35 "URW Gothic",Jost,system-ui,-apple-system,sans-serif;text-align:left}' +
       '.asel-buscar{display:block;width:100%;box-sizing:border-box;margin:2px 0 8px;padding:9px 16px;border:1px solid #D6CCBA;border-radius:999px;font:inherit;font-size:13px;color:#1C1612;background:#fff;outline:none}' +
       '.asel-buscar:focus{border-color:#A08C78}' +
@@ -129,7 +130,10 @@
       '.asel-pie .asel-casa{width:28px;text-align:center;font-size:18px;color:#685B51}' +
       '.asel-vacio{padding:10px 14px;color:#685B51;font-size:13px}' +
       '.asel-flecha,.asel-menu .ti{visibility:hidden}.asel-fuente .asel-flecha,.asel-fuente .asel-menu .ti{visibility:visible}' +
-      '@media (pointer:coarse){.asel-flecha{display:none!important}.asel-titulo{cursor:inherit}.asel-titulo:hover{background:none}}';
+      // (4-dic) con el dedo: sin el fondo del «pasar el mouse» (queda pegado), sí al apretar; renglones más altos; el buscador
+      //   en 16 px para que el iPhone no agrande la pantalla al tocarlo
+      '@media (pointer:coarse){.asel-titulo:hover{background:none}.asel-titulo:active{background:color-mix(in srgb,currentColor 13%,transparent)}' +
+        '.asel-item{padding:10px 12px 10px 8px}.asel-buscar{font-size:16px;padding:10px 16px}}';
     document.head.appendChild(s);
   }
 
@@ -152,7 +156,7 @@
     }
     location.href = url;
   }
-  function cerrar() { if (menu) { menu.remove(); menu = null; document.removeEventListener('mousedown', fuera, true); } }
+  function cerrar() { if (menu) { menu.remove(); menu = null; document.removeEventListener('pointerdown', fuera, true); } }
   function fuera(ev) { if (menu && !menu.contains(ev.target) && !(boton && boton.contains(ev.target))) cerrar(); }
   function pintar(q) {
     var cuerpo = menu.querySelector('.asel-lista'); q = (q || '').trim().toLowerCase();
@@ -192,8 +196,8 @@
       if (!m || m.id === aqui.id) { cerrar(); return; }
       ir(m);
     });
-    setTimeout(function () { inp.focus(); }, 0);
-    document.addEventListener('mousedown', fuera, true);
+    if (esCompu()) setTimeout(function () { inp.focus(); }, 0);   // con el dedo no: el teclado taparía la lista
+    document.addEventListener('pointerdown', fuera, true);   // (4-dic) pointerdown: mouse y dedo
   }
 
   // ── el nombre del módulo en el banner es el botón (JP: "que toque sobre Tesorería y abra el desplegable, sin fichita de más")
@@ -211,13 +215,14 @@
     return null;
   }
   function poner() {
-    if (!esCompu() || !sesion()) return;
+    if (!sesion()) return;
     var h = banner(); if (!h) return;
     var t = h.querySelector('.asel-nombre') || h.querySelector('.ab-nombre') || h.querySelector(TITULOS[aqui.id] || 'h1, .header-title, .title');
     // (11-nov, JP: "Clientes no tiene título, no puedo salir a otro módulo") si el banner no muestra el nombre del módulo
     //   (vacío o escondido), se le pone uno ("Clientes") y ese es el botón
     var sinTexto = function (el) { return !el || !el.textContent.replace(/\s+/g, '').length || el.offsetWidth < 8; };
     if (sinTexto(t)) {
+      if (!esCompu()) return;   // (4-dic) en tablet o celular no se agrega un nombre: el banner chico puede no tener lugar
       var dentro = h.querySelector('.ab-izq, .topbar-left, .header-left') || h;
       t = document.createElement('span'); t.className = 'asel-nombre'; t.textContent = aqui.nombre;
       var antes = t && dentro.querySelector('.hbtn, a[href*="/hub/"]');
@@ -232,7 +237,7 @@
     t.dataset.asel = '1'; t.classList.add('asel-titulo');
     t.setAttribute('role', 'button'); t.setAttribute('tabindex', '0'); t.setAttribute('aria-haspopup', 'menu');
     t.title = 'Cambiar de módulo';
-    var abrirDesde = function (ev) { if (!esCompu()) return; ev.preventDefault(); ev.stopPropagation(); boton = t; abrir(); };
+    var abrirDesde = function (ev) { ev.preventDefault(); ev.stopPropagation(); boton = t; abrir(); };
     t.addEventListener('click', abrirDesde);
     t.addEventListener('keydown', function (ev) { if (ev.key === 'Enter' || ev.key === ' ') abrirDesde(ev); });
   }
@@ -244,7 +249,10 @@
     var t = null;
     new MutationObserver(function () { if (t) return; t = setTimeout(function () { t = null; if (!permitidos && sesion()) cargarPermitidos(sesion()); poner(); }, 300); })
       .observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
-    addEventListener('resize', function () { cerrar(); poner(); });
+    // (4-dic) en tablet y celular el alto cambia solo (sale el teclado al tocar el buscador, se esconde la barra del navegador):
+    //   la lista se cierra solo si cambia el ancho (girar la pantalla, achicar la ventana)
+    var ancho = innerWidth;
+    addEventListener('resize', function () { if (innerWidth !== ancho) { ancho = innerWidth; cerrar(); } poner(); });
   }
   if (document.body) arrancar(); else document.addEventListener('DOMContentLoaded', arrancar);
 })();
