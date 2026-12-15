@@ -45,9 +45,21 @@
   //   solo y la versión no se ve. Con la app instalada el título pasa a ser «<name> · v198» (« · PRUEBA» si el módulo lo
   //   marcaba). En una pestaña común no cambia nada. Lo probó el POS en su v306.
   var APP = null;   // el «name» del manifest, solo cuando corre como app instalada
+  var MOD = null;   // (15-dic) el nombre corto del módulo, cuando la ventana es la de la app del Hub
+  // (15-dic-2026, JP vía Stock y Productos: «Pasalo a Infra») con la app del Hub instalada («Claude Adorno», alcance "/") los
+  //   módulos se abren en la MISMA ventana, que sigue siendo la app del Hub. Acá se armaba el título con el «name» del manifest
+  //   del módulo («Productos Adorno · v114»), Chrome lo descartaba porque no empieza con «Claude Adorno» y la barra quedaba sin
+  //   versión. Ahora el Hub, cuando corre como app y su alcance cubre los módulos, deja su nombre en sessionStorage (vive
+  //   mientras dure esa ventana) y el módulo arma «Claude Adorno · Productos · v114». Si el módulo se abre en su propia app
+  //   (ventana nueva: el sessionStorage no se copia con noopener), no hay marca y sigue como antes.
+  var MARCA = 'adorno-app-ventana';
   function enVentana() {
     try { return matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: window-controls-overlay)').matches; }
     catch (e) { return false; }
+  }
+  function marca(v) {
+    try { if (v === undefined) return sessionStorage.getItem(MARCA); if (v) sessionStorage.setItem(MARCA, v); else sessionStorage.removeItem(MARCA); }
+    catch (e) { return null; }
   }
   function leerNombreApp() {
     var l = document.querySelector('link[rel="manifest"]');
@@ -55,13 +67,23 @@
     fetch(l.href, { credentials: 'same-origin' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
       var n = m && String(m.name || m.short_name || '').trim();
       if (!n) return;
-      APP = n; vigilarTitulo(); ponerTitulo();
+      if (base === '/hub/') {   // el Hub: deja la marca solo si su app abre los módulos en la misma ventana (alcance "/")
+        var alcance = '';
+        try { alcance = new URL(m.scope || '.', l.href).pathname; } catch (e) {}
+        marca(alcance === '/' ? n : null);
+        APP = n;
+      } else {
+        var v = marca();
+        if (v && v !== n) { APP = v; MOD = String(m.short_name || m.name || '').trim() || null; }
+        else APP = n;
+      }
+      vigilarTitulo(); ponerTitulo();
     }).catch(function () {});
   }
   function ponerTitulo() {
     if (!sufijo && !APP) return;
     var t = document.title.replace(QUITAR, '');
-    if (APP && t.indexOf(APP) !== 0) t = APP + (/PRUEBA/.test(t) ? ' · PRUEBA' : '');
+    if (APP && t.indexOf(APP) !== 0) t = APP + (MOD ? ' · ' + MOD : '') + (/PRUEBA/.test(t) ? ' · PRUEBA' : '');
     if (document.title !== t + sufijo) document.title = t + sufijo;
     var el = document.querySelector('title');
     if (obs && el && el !== tituloVigilado) { tituloVigilado = el; obs.observe(el, { childList: true, characterData: true, subtree: true }); }
