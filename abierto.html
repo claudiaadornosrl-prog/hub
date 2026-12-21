@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>Ya está abierto · Claudia Adorno</title>
+<!-- (infra, 21-dic-2026, JP) Cartel de «una sola ventana por módulo»: acá llega la ventana repetida (ver el bloque
+     UNA SOLA VENTANA de /hub/banner.js). Página liviana a propósito: no carga el módulo ni la base. -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: #f3efe8; color: #2b2520; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .caja { background: #fff; border-radius: 22px; padding: 28px 26px; max-width: 440px; width: 100%; box-shadow: 0 12px 40px rgba(0,0,0,.12); text-align: center; }
+  .ico { width: 62px; height: 62px; border-radius: 50%; background: #8A7B70; color: #fff; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+  .ico svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  h1 { font-size: 21px; margin: 0 0 8px; }
+  p { font-size: 15px; line-height: 1.45; margin: 0 0 18px; color: #4a423a; }
+  button, a.b { display: block; width: 100%; border: 0; border-radius: 999px; padding: 13px 16px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; text-decoration: none; }
+  .p1 { background: #2b2520; color: #fff; } .p2 { background: #ece6dc; color: #2b2520; }
+  small { display: block; margin-top: 6px; font-size: 12.5px; color: #6b6158; font-weight: 400; }
+  #aviso { min-height: 20px; margin-top: 14px; font-size: 14px; color: #9a3412; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="caja">
+  <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-3"/></svg></div>
+  <h1 id="titulo">Ya está abierto en otra ventana</h1>
+  <p id="texto">Buscalo entre las ventanas de abajo y seguí trabajando ahí. Así la computadora no se pone lenta.</p>
+  <button class="p1" id="b-cerrar">Cerrar esta ventana</button>
+  <button class="p2" id="b-usar">Usar esta y cerrar la otra<small>Ojo: en la otra ventana puede haber una venta o una carga a medio hacer, y se pierde</small></button>
+  <a class="b p2" id="b-hub" href="/hub/" style="display:none">Volver al Hub</a>
+  <div id="aviso"></div>
+</div>
+<script>
+(function () {
+  var NOMBRES = { 'hub': 'el Hub', 'crm-adorno': 'Clientes', 'rrhh-adorno': 'Colaboradores', 'ventas-adorno': 'Ventas', 'tesoreria-adorno': 'Tesorería', 'stock-adorno': 'Stock',
+    'documentos-adorno': 'Documentos', 'compras-adorno': 'Compras', 'gastos-adorno': 'Gastos', 'impuestos-adorno': 'Impuestos', 'productos-adorno': 'Productos',
+    'marketing-adorno': 'Marketing', 'obra-adorno': 'Obra', 'pos-adorno': 'el POS', 'importaciones-adorno': 'Importaciones', 'archivo-adorno': 'el Archivo Dragonfish' };
+  var q = new URLSearchParams(location.search), mod = q.get('m') || '', v = q.get('v') || '', cedida = q.get('cedida') === '1';
+  // solo se vuelve a una ruta de este mismo sitio
+  if (!/^\/[A-Za-z0-9_\-./]*([?#].*)?$/.test(v) || v.indexOf('//') === 0 || v.indexOf('\\') >= 0 || /abierto\.html/.test(v)) v = '';
+  var nombre = NOMBRES[mod] || 'este módulo', aviso = document.getElementById('aviso');
+  var clave = 'adorno-una-ventana:' + v.split(/[?#]/)[0].replace(/index\.html$/, '');
+  // (21-dic, aviso de Clientes) el vigilante del kiosco (kiosco/abrir_clientes.ps1) reconoce la ventana de Clientes por el título
+  //   «*Claudia Adorno*CRM*»: si el cartel no lo lleva, abre una ventana nueva por minuto.
+  document.title = (cedida ? 'Se abrió en otra ventana' : 'Ya está abierto') + ' · Claudia Adorno' + (mod === 'crm-adorno' ? ' · CRM' : '');
+  if (cedida) {
+    document.getElementById('titulo').textContent = 'Se pasó ' + nombre + ' a otra ventana';
+    document.getElementById('texto').textContent = 'Esta ventana quedó libre. Podés cerrarla.';
+    document.getElementById('b-usar').firstChild.textContent = 'Volver a abrirlo acá';
+  } else {
+    document.getElementById('titulo').textContent = 'Ya tenés ' + nombre + ' abierto en otra ventana';
+  }
+  if (mod !== 'hub') document.getElementById('b-hub').style.display = 'block';
+  if (!v) document.getElementById('b-usar').style.display = 'none';
+
+  document.getElementById('b-cerrar').onclick = function () {
+    window.close();
+    setTimeout(function () { aviso.textContent = 'Cerrá esta ventana con la X de arriba.'; }, 400);
+  };
+  document.getElementById('b-usar').onclick = function () {
+    var b = this; b.disabled = true; aviso.textContent = 'Cerrando la otra ventana…';
+    var listo = false, entrar = function () { if (listo) return; listo = true; location.replace(v); };
+    if (!navigator.locks || !window.BroadcastChannel) { entrar(); return; }
+    try { var canal = new BroadcastChannel(clave); canal.postMessage('ceder'); } catch (e) {}
+    // el candado queda libre cuando la otra ventana cede; recién ahí se entra
+    navigator.locks.request(clave, function () { entrar(); });
+    setTimeout(function () { if (!listo) { b.disabled = false; aviso.textContent = 'No pude cerrar la otra ventana. Cerrala a mano y probá de nuevo.'; } }, 5000);
+  };
+})();
+</script>
+</body>
+</html>

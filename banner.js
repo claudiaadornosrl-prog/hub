@@ -1,4 +1,42 @@
 // ═══════════════════════════════════════════════════════
+//  UNA SOLA VENTANA POR MÓDULO Y POR COMPUTADORA (infra, 21-dic-2026, JP: «las chicas, por no darse cuenta que tienen un
+//  módulo abierto, lo vuelven a abrir y a veces llego al local y tengo 10 módulos POS abiertos… eso ralentiza mucho las
+//  máquinas»; «para todos, menos para mí, y también en el Hub»).
+//  Cada página toma un candado del navegador (navigator.locks) con su ruta: lo suelta solo al cerrarse, aunque se cuelgue.
+//  Si el candado ya está tomado, esta ventana NO carga el módulo: va a /hub/abierto.html (cartel liviano). Desde ahí
+//  «Usar esta y cerrar la otra» le pide a la otra que ceda (BroadcastChannel) y vuelve a entrar.
+//  No aplica: dentro de un iframe, a JP (marca `adorno-traba-libre` que pone el Hub = su mail, comparada con el TOKEN de
+//  la sesión) y en navegadores sin candados. Chrome y Edge, o dos perfiles, no se ven entre sí.
+// ═══════════════════════════════════════════════════════
+(function () {
+  try {
+    if (window.__adornoUnaVentana) return; window.__adornoUnaVentana = true;
+    if (window.top !== window.self || !navigator.locks || !window.BroadcastChannel) return;
+    var ruta = location.pathname.replace(/index\.html$/, '');
+    if (/\/abierto\.html$/.test(ruta)) return;
+    try {
+      var ses = JSON.parse(Storage.prototype.getItem.call(localStorage, 'adorno-auth') || 'null');
+      var mail = ses && ses.access_token ? String(JSON.parse(atob(String(ses.access_token).split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).email || '').toLowerCase() : '';
+      if (mail && Storage.prototype.getItem.call(localStorage, 'adorno-traba-libre') === mail) return;
+    } catch (e) {}
+    var clave = 'adorno-una-ventana:' + ruta, mod = ruta.split('/')[1] || '';
+    var cartel = function (extra) { location.replace('/hub/abierto.html?m=' + encodeURIComponent(mod) + extra + '&v=' + encodeURIComponent(location.pathname + location.search + location.hash)); };
+    var pedir = function (reintento) {
+      navigator.locks.request(clave, { ifAvailable: true }, function (candado) {
+        if (!candado) {
+          if (!reintento) { setTimeout(function () { pedir(true); }, 500); return; }   // al recargar, la página anterior puede tardar un instante en soltarlo
+          cartel(''); return;
+        }
+        var canal = new BroadcastChannel(clave);
+        canal.onmessage = function (e) { if (e.data === 'ceder') { try { canal.close(); } catch (_) {} cartel('&cedida=1'); } };
+        return new Promise(function () {});   // se queda con el candado mientras la página viva
+      });
+    };
+    pedir(false);
+  } catch (e) {}
+})();
+
+// ═══════════════════════════════════════════════════════
 //  VER COMO (infra, 16-nov-2026, JP: «poder entrar a ver dentro de cada usuario, no para modificarles nada»).
 //  Va primero en este archivo porque banner.js es lo único que TODOS los módulos cargan sin async.
 //  Solo hace algo si el Hub dejó la marca `adorno-ver-como` (la pone JP con «Ver como» → «Entrar al módulo»).

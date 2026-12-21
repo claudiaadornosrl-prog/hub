@@ -4,7 +4,7 @@
 //  la última versión cuando hay red, pero funciona offline).
 // ═══════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'hub-v173-archivo';
+const CACHE_VERSION = 'hub-v174-una-ventana';
 const ASSETS = [
   './',
   './index.html',

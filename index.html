@@ -1493,6 +1493,7 @@ window.ADORNO_SSO = (function () {
       HUB_EDITA = !!data.edita_permisos;   // (hub v86) administración ve el botón de Permisos (v104: la persona)
       HUB_PERFIL = data.perfil || null;    // (hub v87) la cuenta de local puede pedir trabar el equipo
       try { localStorage.setItem('hub_edita', HUB_EDITA ? email : ''); } catch (_) {}
+      try { localStorage.setItem('adorno-traba-libre', (data.perfil === 'admin' && !data.vista) ? String(email || '').toLowerCase() : ''); } catch (_) {}   // (hub v174) JP queda afuera de «una sola ventana por módulo» (banner.js)
       _pintarBotonSesion();
       aplicarVisibilidad();
     } catch (_) {}
@@ -3426,7 +3427,7 @@ _autoResubPush();
 sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_IN') setTimeout(_autoResubPush, 1500); if (ev === 'SIGNED_OUT') _hubPastillaAvisos(false); });
 </script>
 <!-- (hub v132) carteles de error comunes (ADORNO_AVISO): el Hub carga banner.js solo por eso -->
-<script src="/hub/banner.js?v=17"></script>   <!-- (27-nov) v17: los avisos buenos («✓ …», «Listo») ya no salen como error · (25-nov) v16: moneda de Importaciones (barco) · (19-nov) v15: avisa si Chrome no deja hablar con el fichador (permiso «Aplicaciones en el dispositivo») · (17-nov) v12: /pausa con 6 s de espera · v11: pide la pausa al fichador antes de abrir la cámara y reintenta con paciencia -->
+<script src="/hub/banner.js?v=18"></script>   <!-- (27-nov) v17: los avisos buenos («✓ …», «Listo») ya no salen como error · (25-nov) v16: moneda de Importaciones (barco) · (19-nov) v15: avisa si Chrome no deja hablar con el fichador (permiso «Aplicaciones en el dispositivo») · (17-nov) v12: /pausa con 6 s de espera · v11: pide la pausa al fichador antes de abrir la cámara y reintenta con paciencia -->
 <!-- (hub v125, 16-nov-2026, JP: «un desplegable arriba para ir saltando de cuenta en cuenta y verificar qué ve y qué permiso
      tiene») VER COMO · solo JP · solo lectura. No inicia sesión como la otra persona: le pregunta a la base (hub_ver_como) qué
      le daría a esa cuenta y muestra el Hub con esas monedas; al tocar una moneda lista las funciones de ese módulo con su
