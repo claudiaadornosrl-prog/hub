@@ -40,7 +40,7 @@ Es la pantalla de inicio del sistema de Claudia Adorno SRL. Desde acá se entra 
 3d. Clodi te lleva a otro módulo: si lo que le pedís se hace en otro módulo, contesta dónde es y muestra el botón «Ir a <módulo> →», que abre ese módulo en la pestaña que corresponde. Si le decís «llevame a Colaboradores» o «abrime Tesorería», termina de hablar y cambia de módulo sola. Solo lleva a los módulos que tu usuario tiene habilitados. Si en la pantalla hay algo sin guardar (por ejemplo un ticket armado en el POS), no cambia sola: avisa y el botón pregunta antes de salir.
 3e. Listados a pedido (solo la dirección): pedile a Clodi, escrito o por voz, un listado como lo quieras ver. Por ejemplo «las ventas de la semana pasada por día y por local en Excel», «las formas de pago de octubre por local», «los 20 artículos más vendidos de octubre en Unicenter», «los 50 mejores clientes con el celular» o «los clientes que no vienen desde junio». Clodi muestra una tarjeta con los primeros renglones y tres botones: «Ver completo» (la tabla entera en otra ventana), «Excel» (baja la planilla) y «PDF» (abre la tabla lista para imprimir o guardar como PDF). Por artículo solo hay meses completos, desde noviembre de 2025. En clientes, el total comprado es de toda su historia. El celular y el email salen solo si los pedís.
 4. Instalar como app: botón "Instalar" o, en iPhone, Compartir → Agregar a pantalla de inicio.
-5. Tablero (solo en computadora, con sesión de administración): resumen de Ventas, Tesorería, Compras, Colaboradores y salud del servidor; cada ficha tiene "abrir →".
+5. Tablero (solo en computadora, con sesión de administración): cuatro fichas (de entrada Ventas, Tesorería, Clientes y Colaboradores; se cambian con ⇄ o arrastrando una moneda) y salud del servidor; cada ficha tiene "abrir →". Ventas: venta del mes, el % contra el mismo tramo del año anterior (total y por local) y la venta del último día de cada local. Tesorería: total en cuentas y, por separado, lo que vence hoy y lo que vence mañana (cantidad, suma y los dos pagos más grandes). Clientes: si tenés una casilla de mail propia, los mails nuevos de los últimos 3 días sin contestar (sin publicidad), con quién escribe (el resumen aparece al pasar el mouse), y los pedidos en un renglón. Colaboradores: quién está ahora en cada local según las fichadas de hoy (cantidad impar de fichadas = está adentro; par = salió, también cuenta el corte del almuerzo).
    - Salud del servidor (el círculo «Servidor», solo JP): el chequeo corre todos los días a las 9:00. Si marca problemas, al tocarlo aparecen los botones «Pedirle a Claude que lo arregle» (Claude lo revisa y arregla solo desde la compu de JP), «Revisar de nuevo» (vuelve a correr el chequeo en un par de minutos, sin Claude, por ejemplo después de prender una compu) y «Ya está resuelto». Después de cada arreglo el chequeo se vuelve a correr solo, así que el círculo muestra cómo quedó de verdad («revisado» y la hora). Si Claude no puede arreglarlo porque hace falta algo que solo puede hacer JP (por ejemplo un comando como administrador), aparece «Te toca a vos» con el paso a seguir, el comando y un botón Copiar; cuando JP lo hizo, toca «Ya lo hice, revisá de nuevo». Las tareas de la compu de JP que se cortan porque la compu se durmió se vuelven a correr solas una vez cuando la compu está prendida un rato, y las tareas nuevas del servidor que falta sumar al chequeo ya no cuentan como problema.
    - Carteles rojos: en el mismo recuadro del servidor, «Carteles rojos que vio el personal (7 días)» dice cuántos carteles de error aparecieron en todos los módulos y cuál fue el más repetido; tocándolo se abre la lista agrupada por lo que decía cada cartel (cuántas veces, en qué módulo, quiénes, cuándo fue el último y el detalle técnico), con 7 o 30 días. Se anotan solos desde el 18-nov-2026 (solo con sesión, nunca en «Ver como»).
 
@@ -1035,6 +1035,25 @@ window.ADORNO_SSO = (function () {
   .ag-fila span:not(.ag-dia) { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .ag-fila b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .ag-fila.bad .ag-dia { background: var(--mal-suave); color: var(--mal); } .ag-fila.bad b { color: var(--mal); }
+  /* (hub v175) vencimientos de hoy y de mañana por separado · variación contra el año anterior · mails de Clientes · quién está ahora */
+  .agenda.dias { gap: 3px; margin-top: 8px; }
+  .agenda.dias .ag-fila { grid-template-columns: 8px 1fr auto; font-size: 11.5px; } .agenda.dias .ag-fila.bad { grid-template-columns: 74px 1fr auto; }
+  .agenda.dias .ag-fila:not(.bad) .ag-dia { background: none; }
+  .ag-cab { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: 5px; padding-top: 5px; font-size: 12px; border-top: .5px solid color-mix(in srgb, var(--c) 16%, var(--border)); }
+  .ag-cab span { font-size: 10.5px; color: var(--muted); letter-spacing: .6px; text-transform: uppercase; } .ag-cab b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ag-mas { font-size: 10.5px; color: var(--muted); padding-left: 16px; }
+  .var-a { font-size: 10.5px; margin-left: 5px; font-weight: 600; white-space: nowrap; } .var-a.up { color: var(--ok); } .var-a.down { color: var(--mal); }
+  .var-tot { margin: 4px 0 2px; } .var-tot .var-a { font-size: 13px; margin-left: 0; } .var-tot > span:last-child { color: var(--muted); }
+  .fz-dia, .loc-n { font-size: 10.5px; color: var(--muted); font-weight: 400; margin-left: 5px; }
+  .loc-n { display: block; margin-left: 0; }
+  .ml { padding: 5px 0; border-top: .5px solid color-mix(in srgb, var(--c) 16%, var(--border)); font-size: 12px; text-align: left; }
+  .ml-cab { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .ml-cab b { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ml-cab span { font-size: 10.5px; color: var(--muted); white-space: nowrap; } .ml.bad .ml-cab span { color: var(--mal); } .ml.warn .ml-cab span { color: var(--aviso); }
+  .ml p { margin: 1px 0 0; font-size: 11.5px; line-height: 1.3; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .pers.salio { opacity: .5; background: var(--bg); color: var(--muted); }
+  .ml-ped { margin-top: 5px; padding-top: 6px; border-top: .5px solid color-mix(in srgb, var(--c) 16%, var(--border)); font-size: 11.5px; color: var(--muted); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ml-ped b { font-weight: 600; color: var(--text); margin-right: 6px; }
   /* Compras: el circuito, por etapas */
   .etapas { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); margin: 12px 0 8px; }
   .etapas::before, .etapas .linea { content: ''; position: absolute; left: calc(50% / var(--n)); width: calc(100% - 100% / var(--n)); top: 16px; height: 2px; background: color-mix(in srgb, var(--c) 18%, var(--surface)); }
@@ -2546,7 +2565,17 @@ let _tbData = null, _salud = null, _tbAnimar = true, _saludPedido = null, _salTi
 const FICHAS_CON_DATOS = HUB_MODULOS.filter(m => !m.pronto && !m.sin_ficha).map(m => m.id);   // (hub v85) los "en construcción" no tienen ficha · (v166) ni los publicados sin resumen (sin_ficha)
 const BASE_TABLERO = ['ventas', 'tesoreria', 'compras', 'rrhh'];   // (hub v60) éstas vienen en hub_tablero; las demás, de hub_resumen
 const _res = {};   // resúmenes de los otros módulos, por id (se piden solo para las fichas a la vista)
-const FICHAS_BASE = ['ventas', 'tesoreria', 'compras', 'rrhh'];
+const FICHAS_BASE = ['ventas', 'tesoreria', 'crm', 'rrhh'];   // (hub v175, JP) Clientes ocupa el lugar que tenía Compras
+try {   // una sola vez por equipo: quien tenía otra ficha en ese lugar pasa a Clientes (después se puede volver a cambiar con ⇄)
+  if (!localStorage.getItem('hub_fichas_v175')) {
+    localStorage.setItem('hub_fichas_v175', '1');
+    const s0 = JSON.parse(localStorage.getItem('hub_fichas') || 'null');
+    if (Array.isArray(s0) && s0.length === 4 && !s0.includes('crm')) {
+      const i0 = s0.findIndex(x => !['ventas', 'tesoreria', 'rrhh'].includes(x));
+      if (i0 >= 0) { s0[i0] = 'crm'; localStorage.setItem('hub_fichas', JSON.stringify(s0)); }
+    }
+  }
+} catch (_) {}
 function _hubSlots() {
   try { const s = JSON.parse(localStorage.getItem('hub_fichas') || 'null');
     if (Array.isArray(s) && s.length === 4 && s.every(x => FICHAS_CON_DATOS.includes(x)) && new Set(s).size === 4) return s; } catch (_) {}
@@ -2824,11 +2853,20 @@ const FICHA = {
     const enMes = Number(v.total_mes) > 0, campo = enMes ? 'mes' : 'ayer';   // el día 1 todavía no hay mes: muestra ayer
     const hero = enMes ? _heroH('En el mes', _tbMk(v.total_mes), `ayer ${_tbMk(v.total_ayer)}`)
                        : _heroH(`Ayer · ${_tbFecha(d.ayer)}`, _tbMk(v.total_ayer), 'el mes arranca hoy');
-    const meta = enMes && Number(v.total_mes_ant) > 0 ? _metaH(v.total_mes / v.total_mes_ant, 'del mes anterior, mismo tramo') : '';
+    // (hub v175, JP) contra el mismo tramo del año anterior, en % · y la venta del último día de cada local
+    const mv = (d.mas || {}).ventas || {}, ant = Number(mv.anio_ant) || 0, porLoc = {};
+    (mv.locales || []).forEach(l => { porLoc[l.local] = l; });
+    const dif = (a, b) => b > 0 ? (a - b) / b * 100 : null;
+    const flecha = p => p == null ? '' : `<span class="var-a ${p >= 0 ? 'up' : 'down'}">${p >= 0 ? '▲' : '▼'} ${Math.abs(p).toFixed(0)}%</span>`;
+    const pTot = enMes ? dif(Number(v.total_mes), ant) : null;
+    const meta = pTot != null ? `<div class="meta-txt var-tot">${flecha(pTot)} contra ${_mesNom(d.ayer)} ${mv.anio || ''} <span>(${_tbMk(ant)}, mismo tramo)</span></div>`
+      : (enMes && Number(v.total_mes_ant) > 0 ? _metaH(v.total_mes / v.total_mes_ant, 'del mes anterior, mismo tramo') : '');
     const max = Math.max(1, ...locs.map(l => Number(l[campo]) || 0));
+    const ult = locs.filter(l => (porLoc[l.local] || {}).ult_fecha).map((l, i) => { const u = porLoc[l.local];
+      return _filaH(`${_tbLocal(l.local)} <small class="fz-dia">${_tbFecha(u.ult_fecha)}${u.ult_fecha === d.ayer && l.ayer != null && !l.ayer_cerrado ? ' · sin cerrar' : ''}</small>`, _tbMk(u.ult_total), '', i); }).join('');
     return hero + meta + (enMes ? '' : _subH('Ayer por local')) + _barrasH(locs.map(l => [
-      _tbLocal(l.local) + (l.ayer != null && !l.ayer_cerrado ? '<span class="tb-pill warn">sin cerrar</span>' : '') + (l.ayer_mp === 'error' ? '<span class="tb-pill bad">dif. MP</span>' : ''),
-      _tbMk(l[campo]), (Number(l[campo]) || 0) / max]));
+      _tbLocal(l.local) + (enMes ? flecha(dif(Number(l.mes), Number((porLoc[l.local] || {}).anio_ant))) : '') + (l.ayer_mp === 'error' ? '<span class="tb-pill bad">dif. MP</span>' : ''),
+      _tbMk(l[campo]), (Number(l[campo]) || 0) / max])) + (ult ? _subH('Último día de venta') + ult : '');
   },
   tesoreria(d) {
     const t = d.tesoreria || {}, cs = t.cuentas || [], dol = _tbDolar || 0;
@@ -2846,13 +2884,20 @@ const FICHA = {
     const mp = cs.find(c => c.tipo === 'mp' && Number(c.pendiente) > 0);
     const sub = (dol ? `${_tbMk(totArs)} + USD ${Math.round(totUsd).toLocaleString('es-AR')}` : `+ USD ${Math.round(totUsd).toLocaleString('es-AR')} (sin cotización)`) +
       (mp ? ` · MP: + ${_tbMk(mp.pendiente)} a liberar` : '');
-    const venc = t.vencidos || { n: 0 }, filas = [];
-    if (venc.n) filas.push(['Vencidos', `${venc.n} pago${venc.n === 1 ? '' : 's'}`, _tbMk(Math.abs(venc.total)), 'bad']);
-    (t.por_vencer || []).filter(p => Math.abs(Number(p.importe)) > 1).forEach(p =>
-      filas.push([p.vto === t.hoy ? 'Hoy' : 'Mañana', _tbEsc(p.destinatario || p.concepto), _tbM(p.importe)]));
-    const agenda = filas.length ? `<div class="agenda">${filas.slice(0, 3).map((a, i) => `<div class="ag-fila entra-i ${a[3] || ''}" style="--d:${i};" title="${a[1]}"><span class="ag-dia">${a[0]}</span><span>${a[1]}</span><b>${a[2]}</b></div>`).join('')}</div>`
-      : '<div class="fz-sub">Nada vence hoy ni mañana.</div>';
-    return _heroH('Total en cuentas', _tbMk(total), sub) + compo + _leyH(grupos.map((g, i) => [g[0], color(i)])) + _subH('Próximos pagos') + agenda;
+    // (hub v175, JP) vencimientos de hoy y de mañana por separado: cuántos, cuánto suman y los más grandes
+    const venc = t.vencidos || { n: 0 }, pv = (t.por_vencer || []).filter(p => Math.abs(Number(p.importe)) > 1);
+    let k = 0;
+    const fila = (dia, txt, imp, cls) => `<div class="ag-fila entra-i ${cls || ''}" style="--d:${k++};" title="${txt}"><span class="ag-dia">${dia}</span><span>${txt}</span><b>${imp}</b></div>`;
+    const bloque = (nombre, lista) => {   // importe positivo = hay que pagar; negativo = entra plata (devoluciones de préstamos, cobros)
+      const pagos = lista.filter(p => Number(p.importe) > 0).sort((a, b) => b.importe - a.importe), cobros = lista.filter(p => Number(p.importe) < 0);
+      const suma = l => l.reduce((a, p) => a + Math.abs(Number(p.importe) || 0), 0);
+      const cab = `<div class="ag-cab"><span>${nombre}</span><b>${pagos.length ? `${pagos.length} pago${pagos.length === 1 ? '' : 's'} · ${_tbMk(suma(pagos))}` : 'nada para pagar'}</b></div>`;
+      const resto = [pagos.length > 2 ? `y ${pagos.length - 2} pago${pagos.length === 3 ? '' : 's'} más` : '', cobros.length ? `entran ${_tbMk(suma(cobros))} (${cobros.length} cobro${cobros.length === 1 ? '' : 's'})` : ''].filter(Boolean).join(' · ');
+      return cab + pagos.slice(0, 2).map(p => fila('', _tbEsc(p.destinatario || p.concepto), _tbMk(p.importe))).join('') + (resto ? `<div class="ag-mas">${resto}</div>` : '');
+    };
+    const agenda = `<div class="agenda dias">${venc.n ? fila('Vencidos', `${venc.n} pago${venc.n === 1 ? '' : 's'}`, _tbMk(Math.abs(venc.total)), 'bad') : ''}` +
+      bloque('Vence hoy', pv.filter(p => p.vto === t.hoy)) + bloque('Vence mañana', pv.filter(p => p.vto !== t.hoy)) + '</div>';
+    return _heroH('Total en cuentas', _tbMk(total), sub) + compo + _leyH(grupos.map((g, i) => [g[0], color(i)])) + agenda;
   },
   compras(d) {
     const c = d.compras || {};
@@ -2867,26 +2912,34 @@ const FICHA = {
   },
   rrhh(d) {
     const r = d.rrhh || {}, ahora = _hhmm(r.ahora || new Date().toTimeString().slice(0, 5)), porLocal = {}, hay = new Set();
+    const fich = {}, vistos = new Set(), dentro = {}; (((d.mas || {}).rrhh || {}).ahora || []).forEach(f => { fich[f.nombre] = f; });
     (r.hoy || []).forEach(p => {
       const tol = p.tol ?? 15; let est = 'ok', min = '';
       if (p.entro) { const m = _hhmm(p.entro) - _hhmm(p.turno) - tol; if (m > 0) { est = 'tarde'; min = `+${m}′`; } }
       else est = ahora - _hhmm(p.turno) > tol ? 'falta' : 'luego';
-      hay.add(est); (porLocal[p.local] = porLocal[p.local] || []).push({ n: p.nombre, est, min, t: String(p.turno || '').slice(0, 5) });
+      // (hub v175, JP) ¿está ahora? fichadas de hoy impares = adentro; pares = salió (también cuenta el corte del almuerzo)
+      const f = fich[p.nombre]; let aho = '';
+      if (f) { vistos.add(p.nombre); if (f.n % 2 === 0) { est = 'salio'; min = ''; aho = `salió ${f.ultima}`; } else { aho = `está desde ${f.primera}`; dentro[p.local] = (dentro[p.local] || 0) + 1; } }
+      hay.add(est); (porLocal[p.local] = porLocal[p.local] || []).push({ n: p.nombre, est, min, aho, t: String(p.turno || '').slice(0, 5) });
+    });
+    Object.keys(fich).filter(n => !vistos.has(n)).forEach(n => {   // fichó sin tener turno cargado hoy
+      const f = fich[n], est = f.n % 2 ? 'ok' : 'salio'; if (f.n % 2) dentro[f.local] = (dentro[f.local] || 0) + 1;
+      hay.add(est); (porLocal[f.local] = porLocal[f.local] || []).push({ n, est, min: '', aho: (f.n % 2 ? `está desde ${f.primera}` : `salió ${f.ultima}`) + ' · sin turno cargado' });
     });
     (r.vacaciones_hoy || []).forEach(v => { hay.add('vac'); (porLocal[v.local] = porLocal[v.local] || []).push({ n: v.nombre, est: 'vac' }); });
-    const TXT = { ok: 'fichó a horario', tarde: 'llegó tarde', falta: 'todavía no fichó', luego: 'entra más tarde', vac: 'de vacaciones' };
+    const TXT = { ok: 'fichó a horario', tarde: 'llegó tarde', falta: 'todavía no fichó', luego: 'entra más tarde', vac: 'de vacaciones', salio: 'ya salió' };
     const orden = ['alcorta', 'unicenter', 'oficina', ...Object.keys(porLocal).filter(l => !['alcorta', 'unicenter', 'oficina'].includes(l))];
     let j = 0;
-    const filas = orden.filter(l => porLocal[l]).map(l => `<div class="loc"><span>${_tbLocal(l)}</span><div class="caras">${porLocal[l].map(x => {
-      const tip = `${_tbNombre(x.n)} · ${TXT[x.est]}${x.t ? ' (turno ' + x.t + ')' : ''}`;
+    const filas = orden.filter(l => porLocal[l]).map(l => `<div class="loc"><span>${_tbLocal(l)}<small class="loc-n">${dentro[l] || 0} ahora</small></span><div class="caras">${porLocal[l].map(x => {
+      const tip = `${_tbNombre(x.n)} · ${x.aho || TXT[x.est]}${x.aho && x.est !== 'salio' && x.est !== 'ok' ? ' · ' + TXT[x.est] : ''}${x.t ? ' (turno ' + x.t + ')' : ''}`;
       return x.est === 'vac' ? `<span class="pers vac" style="--d:${j++};" title="${_tbEsc(tip)}"><i class="ti ti-beach"></i></span>`
         : `<span class="pers ${x.est}" style="--d:${j++};" title="${_tbEsc(tip)}"${x.min ? ` data-min="${x.min}"` : ''}>${_tbEsc(_iniciales(x.n))}</span>`;
     }).join('')}</div></div>`).join('');
-    const ley = [['a horario', 'color-mix(in srgb, var(--c) 30%, var(--surface))', 'ok'], ['tarde', 'var(--aviso-claro)', 'tarde'], ['sin fichar', 'var(--mal)', 'falta'], ['entra más tarde', 'var(--border)', 'luego']].filter(x => hay.has(x[2]));
+    const ley = [['a horario', 'color-mix(in srgb, var(--c) 30%, var(--surface))', 'ok'], ['tarde', 'var(--aviso-claro)', 'tarde'], ['sin fichar', 'var(--mal)', 'falta'], ['entra más tarde', 'var(--border)', 'luego'], ['ya salió', 'var(--bg)', 'salio']].filter(x => hay.has(x[2]));
     const pend = [[r.prestamos_propuestos, 'préstamo', 'préstamos'], [r.extras_pedidos, 'pago de extras', 'pagos de extras'], [r.avisos_no_leidos, 'aviso', 'avisos'], [r.sugerencias_pendientes, 'sugerencia de fichada', 'sugerencias de fichada']]
       .filter(x => x[0] > 0).map(x => `${x[0]} ${x[0] === 1 ? x[1] : x[2]}`);
     const ayer = [(r.tardes_ayer || []).length ? `${r.tardes_ayer.length} llegada${r.tardes_ayer.length === 1 ? '' : 's'} tarde` : '', (r.sin_fichar_ayer || []).length ? `${r.sin_fichar_ayer.length} sin fichar` : ''].filter(Boolean).join(' · ');
-    return _subH('Hoy en los locales') + (filas ? `<div class="locales">${filas}</div>${ley.length ? _leyH(ley) : ''}` : '<div class="fz-sub">Hoy no hay turnos cargados.</div>') +
+    return _subH('Ahora en los locales') + (filas ? `<div class="locales">${filas}</div>${ley.length ? _leyH(ley) : ''}` : '<div class="fz-sub">Hoy no hay turnos cargados.</div>') +
       _subH('Para resolver') + `<div class="chips">${pend.length ? pend.map(t => `<span>${t}</span>`).join('') : '<span class="ok">nada pendiente</span>'}</div>` +
       (ayer ? `<div class="fz-sub" style="margin-top:8px;">Ayer: ${ayer}</div>` : '');
   },
@@ -2907,6 +2960,18 @@ const FICHA = {
     if (r.avisados_7d) filas.push(['Avisados hace más de 7 días', r.avisados_7d, 'warn']);
     if (r.no_contesto) filas.push(['No contestaron el aviso', r.no_contesto, '']);
     filas.push(['Tienda online (30 días)', `${_num(w.n)} pedidos · ${_tbMk(w.total)}`, '']);
+    // (hub v175, JP) con casilla propia: arriba los mails nuevos (3 días, sin contestar, sin publicidad) y los pedidos en un renglón
+    const c = ((_tbData || {}).mas || {}).correo;
+    if (c && c.casilla) {
+      const cuando = f => { const x = new Date(f), hoy = new Date().toDateString() === x.toDateString();
+        return hoy ? x.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit', hour12: false }) : x.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit' }); };
+      const sub = [c.para_contestar ? `${c.para_contestar} para contestar` : '', c.urgentes ? `${c.urgentes} urgente${c.urgentes === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') || 'ninguno pide respuesta';
+      const lista = (c.lista || []).slice(0, 5).map((m, i) => `<div class="ml entra-i ${m.urgente ? 'bad' : (m.requiere_respuesta ? 'warn' : '')}" style="--d:${i};" title="${_tbEsc(m.resumen || m.asunto || '')}">` +
+        `<div class="ml-cab"><b>${_tbEsc(m.de || '')}</b><span>${m.urgente ? 'urgente · ' : (m.requiere_respuesta ? 'contestar · ' : '')}${cuando(m.fecha)}</span></div></div>`).join('');   // (JP, 28-dic) solo el remitente; el resumen queda al pasar el mouse
+      const ped = [[r.para_avisar, 'para avisar'], [r.avisados, 'sin retirar'], [r.esperan, 'esperan mercadería']].filter(x => x[0] > 0).map(x => `${_num(x[0])} ${x[1]}`).join(' · ') || 'nada pendiente';
+      return _heroH('Mails nuevos', _num(c.nuevos), sub) + (lista || '<div class="fz-sub">No entró nada nuevo en los últimos 3 días.</div>') +
+        (c.publicidad ? `<div class="ag-mas">más ${c.publicidad} de publicidad, que no muestro</div>` : '') + `<div class="ml-ped"><b>Pedidos</b> ${ped}</div>`;
+    }
     return _subH('Pedidos de clientes por estado') + `<div class="kanban">${est.map((e, i) => `<div class="kb ${e[2] || ''}" style="--d:${i};"><b class="contar">${_num(e[1])}</b><span>${e[0]}</span></div>`).join('')}</div>` +
       filas.map((f, i) => _filaH(f[0], f[1], f[2], i)).join('');
   },
@@ -3165,7 +3230,9 @@ async function cargarTablero() {
     if (!_tbData && antes) { document.body.classList.add('con-tablero'); renderCentro(); }   // esqueleto mientras llega la data
     if (_tbDolar == null) await _tbCotizacion();
     if (!_tbData) await _traerSlots();
-    const { data, error } = await sb.rpc('hub_tablero');
+    // (hub v175, 28-dic-2026, JP) hub_tablero_mas: año anterior y último día de ventas, mails nuevos de la casilla propia y quién está ahora
+    const [{ data, error }, masR] = await Promise.all([sb.rpc('hub_tablero'), sb.rpc('hub_tablero_mas').then(x => x, () => null)]);
+    if (data) data.mas = (masR && !masR.error && masR.data) || {};
     if (error || !data) { _tbData = null; document.body.classList.remove('con-tablero'); renderCentro(); return; }
     const primera = !_tbData; _tbData = data;
     document.body.classList.add('con-tablero');
