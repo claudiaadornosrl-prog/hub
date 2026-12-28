@@ -637,6 +637,7 @@ window.ADORNO_SSO = (function () {
     --crm: #6E7D5A; --rrhh: #7A6274; --ventas: #A65A42; --banco: #A07F45; --reportes: #5D7080; --stock: #4F6B68;
     --compras: #B07A55; --gastos: #7C7650; --impuestos: #6B4C3B; --productos: #59698A; --marketing: #A3656F; --obra: #8A7B70; --pos: #3D7C88;
     --importaciones: #34557A; --resultados: #8E4A55; --capex: #5B6E3E; --archivo: #7A6248;   /* (hub v85) azul puerto, vino, musgo */
+    --tareas: #5A5490; --proyectos: #2E6B57;   /* (hub v179) índigo apagado, verde pino */
   }
   /* (hub v105, 13-nov-2026, JP: "esta opción noche borrarlo, prefiero que quede siempre con el fondito beige") sin modo
      noche: siempre los colores de arriba, aunque el celular esté en modo oscuro. */
@@ -1446,6 +1447,9 @@ window.ADORNO_SSO = (function () {
     // (hub v173, 17-dic-2026, JP) Archivo Dragonfish: consulta del sistema viejo; lo ven administración y oficina
     { id: 'archivo',       nombre: 'Archivo Dragonfish', desc: 'Consulta del sistema viejo · 2021 a 2026', icono: 'ti-archive', color: 'archivo', g: 'adm', url: 'https://claudiaadornosrl-prog.github.io/archivo-adorno/', sin_ficha: true },
     { id: 'capex',         nombre: 'CAPEX',         desc: 'Proyectos de inversión · tiempo y dinero', icono: 'ti-building-factory-2', color: 'capex', g: 'adm', url: 'https://claudiaadornosrl-prog.github.io/capex-adorno/', pronto: true },
+    // (hub v179, 28-dic-2026, JP) dos módulos nuevos, anunciados («en construcción»); cada uno se arma en su charla. Los ve solo administración.
+    { id: 'tareas',        nombre: 'Tareas',        desc: 'Pendientes · responsables · seguimiento', icono: 'ti-checklist', color: 'tareas', g: 'adm', url: 'https://claudiaadornosrl-prog.github.io/tareas-adorno/', pronto: true },
+    { id: 'proyectos',     nombre: 'Análisis de proyectos', desc: 'Evaluación de proyectos · números y escenarios', icono: 'ti-presentation-analytics', color: 'proyectos', g: 'adm', url: 'https://claudiaadornosrl-prog.github.io/proyectos-adorno/', pronto: true },
   ];
   // caja fuerte: dibujo propio estilo tabler (el set no tiene "safe")
   const _HUB_SAFE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z"/><circle cx="12" cy="11" r="3.2"/><path d="M12 6.2v1.6M12 14.2v1.6M7.2 11h1.6M15.2 11h1.6M6 19v2M18 19v2"/></svg>';

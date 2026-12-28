@@ -4,7 +4,7 @@
 //  la última versión cuando hay red, pero funciona offline).
 // ═══════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'hub-v178-lista-sin-leer';
+const CACHE_VERSION = 'hub-v179-tareas-proyectos';
 const ASSETS = [
   './',
   './index.html',
