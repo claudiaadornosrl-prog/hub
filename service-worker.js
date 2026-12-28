@@ -4,7 +4,7 @@
 //  la última versión cuando hay red, pero funciona offline).
 // ═══════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'hub-v175-fichas';
+const CACHE_VERSION = 'hub-v176-mail-enlace';
 const ASSETS = [
   './',
   './index.html',
