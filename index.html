@@ -1448,7 +1448,7 @@ window.ADORNO_SSO = (function () {
     { id: 'archivo',       nombre: 'Archivo Dragonfish', desc: 'Consulta del sistema viejo · 2021 a 2026', icono: 'ti-archive', color: 'archivo', g: 'adm', url: 'https://claudiaadornosrl-prog.github.io/archivo-adorno/', sin_ficha: true },
     { id: 'capex',         nombre: 'CAPEX',         desc: 'Proyectos de inversión · tiempo y dinero', icono: 'ti-building-factory-2', color: 'capex', g: 'adm', url: 'https://claudiaadornosrl-prog.github.io/capex-adorno/', sin_ficha: true },   // (hub v180, 28-dic) publicado
     // (hub v179, 28-dic-2026, JP) dos módulos nuevos, anunciados («en construcción»); cada uno se arma en su charla. Los ve solo administración.
-    { id: 'tareas',        nombre: 'Tareas',        desc: 'Pendientes · responsables · seguimiento', icono: 'ti-checklist', color: 'tareas', g: 'adm', url: 'https://claudiaadornosrl-prog.github.io/tareas-adorno/', pronto: true },
+    { id: 'tareas',        nombre: 'Tareas',        desc: 'Pendientes · responsables · seguimiento', icono: 'ti-checklist', color: 'tareas', g: 'adm', url: 'https://claudiaadornosrl-prog.github.io/tareas-adorno/', sin_ficha: true },   // (hub v181, 29-dic) publicado
     { id: 'proyectos',     nombre: 'Análisis de proyectos', desc: 'Evaluación de proyectos · números y escenarios', icono: 'ti-presentation-analytics', color: 'proyectos', g: 'adm', url: 'https://claudiaadornosrl-prog.github.io/proyectos-adorno/', pronto: true },
   ];
   // caja fuerte: dibujo propio estilo tabler (el set no tiene "safe")
@@ -2099,7 +2099,7 @@ const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY, {
   // (hub v62, 2-nov-2026, JP: "solo aparecen 4 módulos para activar") todos los módulos que mandan avisos con su propio
   // nombre (el `app` de enviar-push), con su moneda, y solo los que el usuario puede usar. Obra y Marketing todavía
   // firman sus avisos como Colaboradores ('rrhh'): se suman acá cuando cambien eso. Los otros 4 no mandan avisos.
-  const NOTIF_APPS = ['crm', 'rrhh', 'ventas', 'tesoreria', 'stock', 'compras'];
+  const NOTIF_APPS = ['crm', 'rrhh', 'ventas', 'tesoreria', 'stock', 'compras', 'tareas'];   // (hub v181) Tareas avisa con su nombre
 
   function urlB64ToUint8(base64String) {
     const padding = '='.repeat((4 - base64String.length % 4) % 4);
