@@ -4,7 +4,7 @@
 //  la última versión cuando hay red, pero funciona offline).
 // ═══════════════════════════════════════════════════════════════════════
 
-const CACHE_VERSION = 'hub-v179-tareas-proyectos';
+const CACHE_VERSION = 'hub-v180-capex';
 const ASSETS = [
   './',
   './index.html',

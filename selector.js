@@ -30,6 +30,7 @@
     { id: 'obra', nombre: 'Obra', desc: 'Local Martínez', icono: 'ti-hammer', color: '#8A7B70', ruta: '/obra-adorno/' },
     { id: 'pos', nombre: 'POS', desc: 'Facturas · notas de crédito', icono: 'ti-receipt', color: '#3D7C88', ruta: '/pos-adorno/' },
     { id: 'importaciones', nombre: 'Importaciones', desc: 'COMEX · costeo', icono: 'ti-ship', color: '#34557A', ruta: '/importaciones-adorno/' },   // (25-nov-2026, hub v166)
+    { id: 'capex', nombre: 'CAPEX', desc: 'Inversiones · pesos, dólares y tiempo', icono: 'ti-building-factory-2', color: '#5B6E3E', ruta: '/capex-adorno/' },   // (28-dic-2026, hub v180)
     { id: 'archivo', nombre: 'Archivo Dragonfish', desc: 'Consulta del sistema viejo', icono: 'ti-archive', color: '#7A6248', ruta: '/archivo-adorno/' }   // (17-dic-2026, hub v173)
   ];
   // (13-nov, JP: "el de impuestos no me deja tocar sobre impuestos y saltar a otro módulo") compu = tiene mouse, sin importar el
